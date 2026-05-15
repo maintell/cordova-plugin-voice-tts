@@ -20,7 +20,7 @@ public class VoiceTTS extends CordovaPlugin {
         Context context = cordova.getActivity().getApplicationContext();
 
         if (tts == null) {
-            tts = TTS.getInstance();
+            tts = TTS.getInstance(context);
         }
 
         switch (action) {

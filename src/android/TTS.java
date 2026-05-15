@@ -21,7 +21,7 @@ public class TTS implements SynthesisCallback {
     private AudioTrack audioTrack;
     private TtsService ttsService;
     @SuppressLint("StaticFieldLeak")
-    private static TTS singleton;
+    private static volatile TTS singleton;
     private volatile int rate = 100;
     private volatile int pitch = 50;
     private Context context;
@@ -36,18 +36,19 @@ public class TTS implements SynthesisCallback {
         this.ttsCallback = ttsCallback;
     }
 
-    public static TTS getInstance() {
+    public static TTS getInstance(Context context) {
         if (singleton == null) {
             synchronized (TTS.class) {
                 if (singleton == null) {
-                    singleton = new TTS();
+                    singleton = new TTS(context);
                 }
             }
         }
         return singleton;
     }
 
-    private TTS() {
+    private TTS(Context context) {
+        this.context = context.getApplicationContext();
         if (textQueue == null)
             textQueue = new ConcurrentLinkedQueue<>();
         if (executorService == null)
@@ -58,15 +59,36 @@ public class TTS implements SynthesisCallback {
                     AudioFormat.CHANNEL_CONFIGURATION_MONO,AudioFormat.ENCODING_PCM_16BIT,
                     AudioTrack.getMinBufferSize(16000, AudioFormat.CHANNEL_CONFIGURATION_MONO , AudioFormat.ENCODING_PCM_16BIT)*2
                     , AudioTrack.MODE_STREAM);
-            audioTrack.play();
+            if (audioTrack.getState() != AudioTrack.STATE_UNINITIALIZED) {
+                try { audioTrack.play(); } catch (Exception e) { e.printStackTrace(); }
+            }
         }
+
+        // 在 Java 层默认立刻初始化 TTS Engine，即便前端不调用 init 也能防止空指针
+        if (ttsService == null) {
+            try {
+                ttsService = new TtsService();
+                ttsService.onCreate(this.context);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
         executorService.execute(() -> {
             while (loop) {
-                text = textQueue.poll();
-                if (text != null) {
-                    ttsService.onSynthesizeText(text,rate,pitch,this);
+                try {
+                    text = textQueue.poll();
+                    if (text != null) {
+                        TtsService service = ttsService; // 获取局部引用，防止多线程竞争被置空
+                        if (service != null) {
+                            service.onSynthesizeText(text, rate, pitch, this);
+                        }
+                    }
+                    SystemClock.sleep(50L);
+                } catch (Exception e) {
+                    // 捕获任务循环中的所有异常，确保崩溃绝不会导致池线程中断，影响 APP
+                    e.printStackTrace();
                 }
-                SystemClock.sleep(50L);
             }
         });
     }
@@ -81,8 +103,12 @@ public class TTS implements SynthesisCallback {
         this.context = context.getApplicationContext();
         SpeechConfig.putString(this.context, SpeechConfig.KEY_SPEAKER_SETTING, speaker);
         if (ttsService == null) {
-            ttsService = new TtsService();
-            ttsService.onCreate(this.context);
+            try {
+                ttsService = new TtsService();
+                ttsService.onCreate(this.context);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
     }
 
@@ -92,13 +118,21 @@ public class TTS implements SynthesisCallback {
 
     public void speakText(String text) {
         textQueue.offer(text);
-        audioTrack.play();
+        if (audioTrack != null && audioTrack.getState() != AudioTrack.STATE_UNINITIALIZED) {
+            try {
+                audioTrack.play();
+            } catch (Exception e) { e.printStackTrace(); }
+        }
     }
 
     public void stop() {
         textQueue.clear();
-        audioTrack.pause();
-        audioTrack.flush();
+        if (audioTrack != null && audioTrack.getState() != AudioTrack.STATE_UNINITIALIZED) {
+            try {
+                audioTrack.pause();
+                audioTrack.flush();
+            } catch (Exception e) { e.printStackTrace(); }
+        }
     }
 
     public void stopAndSpeakText(String text) {
@@ -147,7 +181,11 @@ public class TTS implements SynthesisCallback {
 
     @Override
     public int audioAvailable(byte[] buffer, int offset, int length) {
-        audioTrack.write(buffer, offset, length);
+        if (audioTrack != null && audioTrack.getState() != AudioTrack.STATE_UNINITIALIZED) {
+            try {
+                audioTrack.write(buffer, offset, length);
+            } catch (Exception e) { e.printStackTrace(); }
+        }
         return 0;
     }
 
