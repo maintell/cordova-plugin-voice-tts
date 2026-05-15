@@ -1,0 +1,26 @@
+{
+  "name": "cordova-plugin-voice-tts",
+  "version": "1.0.0",
+  "description": "语音合成插件，支持语音队列输出",
+  "cordova": {
+    "id": "cordova-plugin-voice-tts",
+    "platforms": [
+      "android"
+    ]
+  },
+  "keywords": [
+    "cordova",
+    "tts",
+    "voice",
+    "speech",
+    "text-to-speech",
+    "ecosystem:cordova",
+    "cordova-android"
+  ],
+  "author": "cczhr",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maintell/cordova-plugin-voice-tts.git"
+  }
+}

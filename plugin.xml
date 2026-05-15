@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        id="cordova-plugin-voice-tts"
+        version="1.0.0">
+    <name>VoiceTTS</name>
+    <description>语音合成插件，支持语音队列输出</description>
+    <license>MIT</license>
+    <keywords>cordova,tts,voice,speech</keywords>
+    <repo>https://github.com/maintell/cordova-plugin-voice-tts</repo>
+    <issue>https://github.com/maintell/cordova-plugin-voice-tts/issues</issue>
+
+    <engines>
+        <engine name="cordova" version=">=7.0.0" />
+        <engine name="cordova-android" version=">=7.0.0" />
+    </engines>
+
+    <js-module name="VoiceTTS" src="www/VoiceTTS.js">
+        <clobbers target="VoiceTTS" />
+    </js-module>
+
+    <platform name="android">
+        <config-file target="res/xml/config.xml" parent="/*">
+            <feature name="VoiceTTS">
+                <param name="android-package" value="com.cczhr.voicetts.VoiceTTS" />
+            </feature>
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/*">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.RECORD_AUDIO" />
+            <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+        </config-file>
+
+        <source-file src="src/android/VoiceTTS.java" target-dir="src/com/cczhr/voicetts" />
+        
+        <source-file src="src/android/TTS.java" target-dir="src/com/cczhr" />
+        <source-file src="src/android/TTSConstants.java" target-dir="src/com/cczhr" />
+        <source-file src="src/android/TTSCallback.java" target-dir="src/com/cczhr" />
+
+        <source-file src="src/android/com/iflytek/aisound/Aisound.java" target-dir="src/com/iflytek/aisound" />
+        <source-file src="src/android/com/iflytek/aitalk/Aitalk5.java" target-dir="src/com/iflytek/aitalk" />
+        <source-file src="src/android/com/iflytek/business/SpeechConfig.java" target-dir="src/com/iflytek/business" />
+        <source-file src="src/android/com/iflytek/business/speech/SpeechError.java" target-dir="src/com/iflytek/business/speech" />
+        <source-file src="src/android/com/iflytek/business/speech/SpeechIntent.java" target-dir="src/com/iflytek/business/speech" />
+        <source-file src="src/android/com/iflytek/logagent/LogAgent.java" target-dir="src/com/iflytek/logagent" />
+        <source-file src="src/android/com/iflytek/msc/util/FileUtil.java" target-dir="src/com/iflytek/msc/util" />
+        <source-file src="src/android/com/iflytek/speechcloud/LogConstants.java" target-dir="src/com/iflytek/speechcloud" />
+        <source-file src="src/android/com/iflytek/speechcloud/SynthesizerListener.java" target-dir="src/com/iflytek/speechcloud" />
+        <source-file src="src/android/com/iflytek/speechcloud/SynthesizerPlayerListener.java" target-dir="src/com/iflytek/speechcloud" />
+        <source-file src="src/android/com/iflytek/speechcloud/TtsService.java" target-dir="src/com/iflytek/speechcloud" />
+        <source-file src="src/android/com/iflytek/speechcloud/binder/impl/AiConstants.java" target-dir="src/com/iflytek/speechcloud/binder/impl" />
+        <source-file src="src/android/com/iflytek/speechcloud/binder/impl/LocalTtsPlayer.java" target-dir="src/com/iflytek/speechcloud/binder/impl" />
+        <source-file src="src/android/com/iflytek/speechcloud/tts/filelog/TtsFileLog.java" target-dir="src/com/iflytek/speechcloud/tts/filelog" />
+        <source-file src="src/android/com/iflytek/speechcloud/tts/impl/AisoundEngine.java" target-dir="src/com/iflytek/speechcloud/tts/impl" />
+        <source-file src="src/android/com/iflytek/speechcloud/tts/impl/TtsResource.java" target-dir="src/com/iflytek/speechcloud/tts/impl" />
+        <source-file src="src/android/com/iflytek/speechcloud/tts/interfaces/IAisoundJniListener.java" target-dir="src/com/iflytek/speechcloud/tts/interfaces" />
+        <source-file src="src/android/com/iflytek/speechcloud/tts/interfaces/IAisoundListener.java" target-dir="src/com/iflytek/speechcloud/tts/interfaces" />
+        <source-file src="src/android/com/iflytek/speech/engines/processor/aitalk/recognizer/abstracts/AitalkAccessor.java" target-dir="src/com/iflytek/speech/engines/processor/aitalk/recognizer/abstracts" />
+        <source-file src="src/android/com/iflytek/speech/engines/processor/aitalk/recognizer/abstracts/AitalkContent.java" target-dir="src/com/iflytek/speech/engines/processor/aitalk/recognizer/abstracts" />
+        <source-file src="src/android/com/iflytek/speech/engines/processor/aitalk/recognizer/abstracts/IAitalkListener.java" target-dir="src/com/iflytek/speech/engines/processor/aitalk/recognizer/abstracts" />
+        <source-file src="src/android/com/iflytek/speech/engines/processor/aitalk/recognizer/abstracts/Slot.java" target-dir="src/com/iflytek/speech/engines/processor/aitalk/recognizer/abstracts" />
+        <source-file src="src/android/com/iflytek/speech/engines/processor/aitalk/result/AitalkResult.java" target-dir="src/com/iflytek/speech/engines/processor/aitalk/result" />
+
+        <source-file src="libs/armeabi/libem_aitalk5.so" target-dir="libs/armeabi" />
+        <source-file src="libs/armeabi/libem_ivp2.so" target-dir="libs/armeabi" />
+        <source-file src="libs/armeabi/libem_ivw3.so" target-dir="libs/armeabi" />
+        <source-file src="libs/armeabi/libspeechmsc.so" target-dir="libs/armeabi" />
+        <source-file src="libs/armeabi/libttsaisound.so" target-dir="libs/armeabi" />
+        <source-file src="libs/armeabi/libvadLib.so" target-dir="libs/armeabi" />
+
+        <resource-file src="assets/aisound/common.mp3" target="assets/aisound/common.mp3" />
+        <resource-file src="assets/aisound/jiajia.mp3" target="assets/aisound/jiajia.mp3" />
+        <resource-file src="assets/aisound/nannan.mp3" target="assets/aisound/nannan.mp3" />
+        <resource-file src="assets/aisound/xiaofeng.mp3" target="assets/aisound/xiaofeng.mp3" />
+        <resource-file src="assets/aisound/xiaokun.mp3" target="assets/aisound/xiaokun.mp3" />
+        <resource-file src="assets/aisound/xiaolin.mp3" target="assets/aisound/xiaolin.mp3" />
+        <resource-file src="assets/aisound/xiaomei.mp3" target="assets/aisound/xiaomei.mp3" />
+        <resource-file src="assets/aisound/xiaoqian.mp3" target="assets/aisound/xiaoqian.mp3" />
+        <resource-file src="assets/aisound/xiaoqiang.mp3" target="assets/aisound/xiaoqiang.mp3" />
+        <resource-file src="assets/aisound/xiaorong.mp3" target="assets/aisound/xiaorong.mp3" />
+        <resource-file src="assets/aisound/xiaoyan.mp3" target="assets/aisound/xiaoyan.mp3" />
+
+        <resource-file src="assets/aitalk5/grammar/grammar_main.bnf" target="assets/aitalk5/grammar/grammar_main.bnf" />
+        <resource-file src="assets/aitalk5/grammar/xiaomi.bnf" target="assets/aitalk5/grammar/xiaomi.bnf" />
+        <resource-file src="assets/aitalk5/grm.mp3" target="assets/aitalk5/grm.mp3" />
+        <resource-file src="assets/aitalk5/ivCMNParam.mp3" target="assets/aitalk5/ivCMNParam.mp3" />
+        <resource-file src="assets/aitalk5/ivDTree_16K.mp3" target="assets/aitalk5/ivDTree_16K.mp3" />
+        <resource-file src="assets/aitalk5/ivHmmRes_16K.mp3" target="assets/aitalk5/ivHmmRes_16K.mp3" />
+        <resource-file src="assets/aitalk5/ivModel_16K.mp3" target="assets/aitalk5/ivModel_16K.mp3" />
+        <resource-file src="assets/aitalk5/ivTMRes_16K.mp3" target="assets/aitalk5/ivTMRes_16K.mp3" />
+        <resource-file src="assets/aitalk5/ivVadModels.mp3" target="assets/aitalk5/ivVadModels.mp3" />
+        <resource-file src="assets/aitalk5/normModel.mp3" target="assets/aitalk5/normModel.mp3" />
+
+        <resource-file src="assets/ivp/ivp_Hmm.irf" target="assets/ivp/ivp_Hmm.irf" />
+        <resource-file src="assets/ivp/ivp_UBM.irf" target="assets/ivp/ivp_UBM.irf" />
+
+        <resource-file src="assets/ivw/ivModel_Multi.jet" target="assets/ivw/ivModel_Multi.jet" />
+    </platform>
+</plugin>
